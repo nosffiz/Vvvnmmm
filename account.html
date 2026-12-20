@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My account – VNM TRADE</title><link rel="stylesheet" href="style.css">
+<style>.wrap{max-width:560px;margin:2rem auto;padding:0 1rem;display:grid;gap:1rem}.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1.2rem;display:grid;gap:.6rem}.tabs{display:flex;gap:.4rem}.tabs .on{background:var(--brass);color:#0f1c2e}label{font-size:.85rem;color:var(--mut)}</style></head><body>
+<header class="top"><a class="logo" href="index.html"><b>VNM</b> TRADE</a><span style="flex:1"></span><a class="btn ghost" href="index.html">← Shop</a></header>
+<div class="wrap">
+<div class="box" id="auth"><div class="tabs"><button class="on" data-m="in">Log in</button><button data-m="up">Sign up</button><button data-m="fg">Forgot password</button></div>
+<input id="nm" placeholder="Full name" hidden><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password">
+<button class="btn" id="go">Log in</button><p id="am" class="mut"></p></div>
+<div id="acct" hidden>
+<div class="box"><h3>Profile and settings</h3><label>Full name</label><input id="pn"><label>Phone</label><input id="pp"><label>Country</label><input id="pc">
+<label>Currency</label><select id="pcur"></select><label>Language</label><select id="plang"><option value="en">English</option><option value="bn">বাংলা</option><option value="ar">العربية</option><option value="es">Español</option></select>
+<button class="btn" id="sv">Save settings</button><p id="sm" class="mut"></p><a id="adm" href="admin.html" hidden>Open admin panel</a></div>
+<div class="box"><h3>My orders</h3><div id="ol" class="mut">Loading…</div></div>
+<div class="box"><h3>Change password</h3><input id="np" type="password" placeholder="New password (min 6 characters)"><button class="btn" id="cp">Update password</button><p id="cm" class="mut"></p></div>
+<button id="out">Log out</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SB=supabase.createClient('https://hqkqkytrwukwwmjbnnkc.supabase.co','sb_publishable_Jx3MiygqlXBmohDXT_O5rA_ybPTrLVk');
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CUR=['USD','EUR','GBP','BDT','INR','AED','SAR','CNY','JPY','CAD','AUD','PKR','MYR','SGD','TRY','RUB','KRW','THB','IDR','ZAR','NGN','EGP','BRL','MXN','CHF'];
+$('#pcur').innerHTML=CUR.map(c=>`<option>${c}</option>`).join('');
+const st=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let mode='in',user=null;
+document.querySelector('.tabs').onclick=e=>{const m=e.target.dataset.m;if(!m)return;mode=m;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b===e.target));
+ $('#nm').hidden=m!=='up';$('#pw').hidden=m==='fg';$('#go').textContent={in:'Log in',up:'Create account',fg:'Send reset link'}[m];$('#am').textContent=''};
+$('#go').onclick=async()=>{const em=$('#em').value.trim(),pw=$('#pw').value,a=$('#am');a.textContent='';let r;
+ if(mode==='in')r=await SB.auth.signInWithPassword({email:em,password:pw});
+ else if(mode==='up'){r=await SB.auth.signUp({email:em,password:pw,options:{data:{full_name:$('#nm').value}}});if(!r.error&&!r.data.session){a.textContent='Account created. Check your email to confirm, then log in.';return}}
+ else{r=await SB.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]});a.textContent=r.error?r.error.message:'Reset link sent. Check your email.';return}
+ if(r.error)a.textContent=r.error.message;else show(r.data.user||r.data.session.user)};
+async function show(u){user=u;$('#auth').hidden=true;$('#acct').hidden=false;
+ const{data:p}=await SB.from('profiles').select('*').eq('id',u.id).single();
+ $('#pn').value=p?.full_name||'';$('#pp').value=p?.phone||'';$('#pc').value=p?.country||'';$('#pcur').value=p?.currency||'USD';$('#plang').value=p?.lang||'en';$('#adm').hidden=p?.role!=='admin';
+ const{data:o}=await SB.from('orders').select('*,order_items(name,qty)').eq('user_id',u.id).order('created_at',{ascending:false});
+ $('#ol').innerHTML=(o||[]).map(x=>`<div class="row" style="display:block;border-bottom:1px solid var(--line);padding:.5rem 0"><b>$${Number(x.total_usd).toFixed(2)} USD</b> · <span style="color:var(--brass)">${esc(x.status)}</span><br><small>${new Date(x.created_at).toLocaleDateString()} · ${(x.order_items||[]).map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</small></div>`).join('')||'No orders yet.'}
+$('#sv').onclick=async()=>{const r=await SB.from('profiles').update({full_name:$('#pn').value,phone:$('#pp').value,country:$('#pc').value,currency:$('#pcur').value,lang:$('#plang').value}).eq('id',user.id);
+ st('cur',$('#pcur').value);st('lang',$('#plang').value);$('#sm').textContent=r.error?r.error.message:'Saved. Your shop will use these settings.'};
+$('#cp').onclick=async()=>{const r=await SB.auth.updateUser({password:$('#np').value});$('#cm').textContent=r.error?r.error.message:'Password updated.';if(!r.error)$('#np').value=''};
+$('#out').onclick=async()=>{await SB.auth.signOut();location.reload()};
+SB.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){$('#am').textContent='Enter a new password below after logging in.';if(s)show(s.user)}});
+SB.auth.getSession().then(({data})=>{if(data.session)show(data.session.user)});
+</script></body></html>

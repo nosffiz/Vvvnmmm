@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VNM TRADE – Global Marketplace</title>
+<meta name="description" content="VNM TRADE: electronics, vehicles, parts, toys, gifts and wholesale import/export, shipped worldwide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#"><b>VNM</b> TRADE</a>
+  <input id="q" type="search" data-ph="search" placeholder="Search products">
+  <div class="tools">
+    <select id="lang" aria-label="Language"><option value="en">EN</option><option value="bn">বাংলা</option><option value="ar">العربية</option><option value="es">ES</option></select>
+    <select id="cur" aria-label="Currency"></select>
+    <button id="theme" aria-label="Toggle theme">◐</button>
+    <button id="cartBtn" aria-label="Cart"><span data-i="cart">Cart</span> (<span id="cnt">0</span>)</button>
+    <a class="btn ghost" href="account.html" data-i="account">Account</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div>
+    <h1 data-i="h1">Goods from every port, one trusted counter.</h1>
+    <p data-i="sub">Electronics, vehicles, parts, toys and gifts for you. Bulk and export orders for your business.</p>
+    <a class="btn" href="#products" data-i="shop">Shop now</a>
+    <a class="btn ghost" href="#rfq" data-i="quote">Request a bulk quote</a>
+  </div>
+  <div class="cats" id="cats"></div>
+</section>
+
+<main>
+  <h2 id="products" data-i="featured">Featured products</h2>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+
+  <section class="rfq" id="rfq">
+    <h2 data-i="rfqT">Import / export and bulk orders</h2>
+    <p data-i="rfqP">Tell us what you need and where it ships. We reply with pricing and shipping terms.</p>
+    <form id="rfqForm">
+      <input required name="name" data-ph="name" placeholder="Your name">
+      <input required type="email" name="email" placeholder="Email">
+      <input name="country" data-ph="country" placeholder="Destination country">
+      <textarea required name="msg" data-ph="msg" placeholder="Product, quantity, terms (FOB, CIF…)"></textarea>
+      <button class="btn" data-i="send">Send request</button>
+      <small id="rfqOk" hidden></small>
+    </form>
+  </section>
+</main>
+
+<footer>© <span id="yr"></span> VNM TRADE · <a href="#">Privacy</a> · <a href="#">Returns</a> · <a href="#">Terms</a></footer>
+
+<div id="pm" class="ov" hidden data-x><div class="in"></div></div>
+<div id="co" class="ov" hidden data-x><div class="in"><button class="x" data-xc>×</button><h3 data-i="checkout">Checkout</h3>
+<form id="coForm" class="cf"><input required name="name" data-ph="fullname" placeholder="Full name"><input required type="email" name="email" placeholder="Email"><input name="phone" data-ph="phone" placeholder="Phone"><input required name="country" data-ph="country" placeholder="Country"><textarea required name="address" data-ph="addr" placeholder="Full delivery address"></textarea><p class="mut" data-i="pay"></p><button class="btn" data-i="placeOrder">Place order</button></form></div></div>
+<div id="toast"></div>
+<aside id="drawer" aria-hidden="true">
+  <h3 data-i="cart">Cart</h3>
+  <div id="items"></div>
+  <p class="total"><span data-i="total">Total</span>: <b id="tot"></b></p>
+  <button class="btn" id="checkout" data-i="checkout">Checkout</button>
+  <button class="btn ghost" id="close" data-i="close">Close</button>
+</aside>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
